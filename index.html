@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survei PST Bangli</title>
+    <style>
+        :root { --primary-color: #003366; --bg-color: #f8f9fa; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); margin: 0; padding: 15px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h2 { color: var(--primary-color); font-size: 1.2rem; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .info-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        .info-text .confidentiality {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: block;
+        }
+        .info-text .legal-basis {
+            margin: 15px 0;
+        }
+        .info-text .legal-basis strong {
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 8px;
+        }
+        .info-text .legal-list {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .info-text .legal-list li {
+            margin: 5px 0;
+            line-height: 1.4;
+        }
+        .info-text .duration {
+            font-weight: bold;
+            color: #333;
+            margin-top: 15px;
+            display: block;
+        }
+        
+        /* Form Styling */
+        label { display: block; font-weight: bold; margin-top: 15px; font-size: 0.95rem; }
+        input[type="text"], input[type="email"], select, textarea {
+            width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem;
+        }
+
+        /* Skala 1-10 Responsive Grid */
+        .rating-container {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px;
+        }
+        .rating-item {
+            position: relative; text-align: center; background: #f0f0f0; border-radius: 8px; padding: 10px 0; border: 1px solid #ccc;
+        }
+        .rating-item input { position: absolute; opacity: 0; width: 100%; height: 100%; top: 0; left: 0; cursor: pointer; }
+        .rating-item span { font-weight: bold; }
+        .rating-item:has(input:checked) { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        button {
+            width: 100%; padding: 15px; background: var(--primary-color); color: white; border: none; 
+            border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 20px;
+        }
+
+        /* Container Bintang */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse; /* Agar teknik hover/focus CSS bekerja dari kiri */
+            justify-content: center;
+            gap: 2px;
+            margin-top: 10px;
+        }
+
+        .star-rating input {
+            display: none; /* Sembunyikan radio button asli */
+        }
+
+        .star-rating label {
+            font-size: 1.8rem; /* Ukuran bintang disesuaikan untuk skala 10 agar muat di HP */
+            color: #ccc;
+            cursor: pointer;
+            margin: 0;
+            transition: color 0.2s;
+        }
+
+        /* Warna bintang saat dipilih atau dihover */
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #f1c40f; /* Warna emas */
+        }
+
+        /* Back to Top Button */
+        #backToTop {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: opacity 0.3s;
+        }
+        #backToTop:hover {
+            opacity: 0.8;
+        }
+                /* Footer Styling */
+        .footer {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px 15px;
+            margin-top: 30px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+        }
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .footer h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .footer p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+        .footer-links {
+            margin-top: 15px;
+        }
+        .footer-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 0.9rem;
+        }
+        .footer-links a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Error Notification */
+        #errorNotification {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 90%;
+            width: 500px;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideDown 0.3s ease-out;
+        }
+        #errorNotification.show {
+            display: block;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        #errorNotification h3 {
+            color: #721c24;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        #errorNotification h3 .error-icon {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+        #errorNotification ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            color: #721c24;
+        }
+        #errorNotification li {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            padding-left: 20px;
+            position: relative;
+        }
+        #errorNotification li:before {
+            content: "✕";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        #errorNotification .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: #721c24;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #errorNotification .close-btn:hover {
+            opacity: 0.7;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            position: fixed;
+            right: 20px;
+            bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 999;
+        }
+        .nav-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-btn:hover {
+            opacity: 0.8;
+            transform: scale(1.1);
+        }
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <strong style="color: var(--primary-color);">SURVEI KEBUTUHAN DATA</strong><br>
+        <small>BPS KABUPATEN BANGLI</small>
+    </div>
+    <!-- Error Notification -->
+    <div id="errorNotification">
+        <button class="close-btn" onclick="document.getElementById('errorNotification').classList.remove('show')">×</button>
+        <h3><span class="error-icon">⚠</span>Harap Lengkapi Form</h3>
+        <ul id="errorList"></ul>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="nav-buttons">
+        <button class="nav-btn" id="goToTop" title="Ke Atas">↑</button>
+        <button class="nav-btn" id="goToBottom" title="Ke Bawah">↓</button>
+    </div>
+    <div class="card">
+        <p class="info-text">
+            <span class="legal-basis">
+                <strong>Dasar Hukum:</strong>
+                <ol class="legal-list">
+                    <li>UU No. 16 Tahun 1997 tentang Statistik</li>
+                    <li>PP No. 51 Tahun 1999 tentang Penyelenggaraan Statistik</li>
+                    <li>Peraturan Menteri PANRB No. 14 Tahun 2017 tentang Pedoman SKM Unit Pelayanan Publik</li>
+                    <li>Peraturan Kepala BPS No. 99 Tahun 2014 tentang Penyelenggaraan SKD di Lingkungan BPS</li>
+                </ol>
+            </span>
+            <span class="confidentiality">Jawaban Bapak/Ibu dijamin kerahasiaannya.</span>
+            <span class="duration">Durasi Pengisian : 5-10 menit.</span>
+        </p>
+    </div>
+
+    <form id="skdForm">
+        <div class="card">
+            <h2>Blok I. Keterangan Responden</h2>
+            
+            <label>1. Nama</label>
+            <input type="text" name="nama" placeholder="Isi nama lengkap" required>
+
+            <label>2. E-mail</label>
+            <input type="email" name="email" placeholder="Contoh: name@gmail.com" required>
+
+            <label>3. Nomor HP</label>
+            <input type="text" name="nohp" placeholder="Contoh: 0812345xxx" required>
+
+            <label>4. Jenis Kelamin</label>
+            <select name="jenis_kelamin" required>
+                <option value="" disabled selected>Pilih jenis kelamin</option>
+                <option value="Laki-laki">1. Laki-laki</option>
+                <option value="Perempuan">2. Perempuan</option>
+            </select>
+
+            <label>5. Pendidikan Tertinggi yang Tamat</label>
+            <select name="pendidikan" required>
+                <option value="" disabled selected>Pilih pendidikan</option>
+                <option value="SD">1. ≤ SD/Sederajat</option>
+                <option value="SMP">2. SMP/Sederajat</option>
+                <option value="SMA">3. SMA/Sederajat</option>
+                <option value="D1/D2/D3">4. Diploma (D1/D2/D3)</option>
+                <option value="D4">5. Diploma 4 (D4)</option>
+                <option value="S1">6. Sarjana (S1)</option>
+                <option value="S2">7. Pascasarjana S2</option>
+                <option value="S3">8. Pascasarjana S3</option>
+            </select>
+
+            <label>6. Umur (Tahun)</label>
+            <input type="number" name="umur" min="12" max="99" placeholder="Contoh: 25" required>
+
+            <label>7. Apakah Penyandang Disabilitas?</label>
+            <select name="disabilitas" required>
+                <option value="" disabled selected>Pilih jawaban</option>
+                <option value="Tidak">1. Tidak</option>
+                <option value="Disabilitas Fisik">2. Ya, Disabilitas Fisik</option>
+                <option value="Disabilitas Intelektual">3. Ya, Disabilitas Intelektual</option>
+                <option value="Disabilitas Mental">4. Ya, Disabilitas Mental</option>
+                <option value="Disabilitas Sensorik">5. Ya, Disabilitas Sensorik</option>
+            </select>
+
+            <label>8. Pekerjaan Utama</label>
+            <select name="pekerjaan" id="pekerjaan" required>
+                <option value="" disabled selected>Pilih pekerjaan</option>
+                <option value="Pelajar/Mahasiswa">1. Pelajar/Mahasiswa</option>
+                <option value="Peneliti/Dosen">2. Peneliti/Dosen</option>
+                <option value="ASN/TNI/POLRI">3. ASN/TNI/POLRI</option>
+                <option value="Pegawai BUMN/BUMD">4. Pegawai BUMN/BUMD</option>
+                <option value="Pegawai Swasta">5. Pegawai Swasta</option>
+                <option value="Wiraswasta">6. Wiraswasta</option>
+                <option value="Masyarakat Umum/Lainnya">7. Masyarakat Umum/Lainnya</option>
+            </select>
+
+            <label>9. Kategori Instansi / Unit Kerja</label>
+            <select name="instansi" required>
+                <option value="" disabled selected>Pilih kategori instansi</option>
+                <option value="Lembaga Negara">1. Lembaga Negara</option>
+                <option value="Kementerian & Lembaga Pemerintah">2. Kementerian & Lembaga Pemerintah</option>
+                <option value="TNI/Polri/BIN/Kejaksaan">3. TNI/Polri/BIN/Kejaksaan</option>
+                <option value="Pemerintah Daerah">4. Pemerintah Daerah</option>
+                <option value="Lembaga Internasional">5. Lembaga Internasional</option>
+                <option value="Lembaga Penelitian & Pendidikan">6. Lembaga Penelitian & Pendidikan</option>        
+                <option value="BUMN/BUMD">7. BUMN/BUMD</option>
+                <option value="Swasta">8. Swasta</option>
+                <option value="Perorangan">9. Perorangan</option>
+            </select>
+
+            <label>10. Pemanfaatan utama hasil layanan?</label>
+            <select name="pemanfaataan" required>
+                <option value="" disabled selected>Pilih jawaban</option>
+                <option value="Tugas Sekolah/Tugas Kuliah">1. Tugas Sekolah/Tugas Kuliah</option>
+                <option value="Pemerintahan">2. Pemerintahan</option>
+                <option value="Komersial">3. Komersial</option>
+                <option value="Penelitian">4. Penelitian</option>
+                <option value="Pribadi">5. Pribadi</option>
+            </select>
+
+           <label>11. Jenis layanan yang digunakan:</label>
+            <div class="checkbox-group">
+                <label class="check-item"><input type="checkbox" name="layanan" value="Perpustakaan"> 1. Perpustakaan</label> 
+                <label class="check-item"><input type="checkbox" name="layanan" value="Konsultasi"> 2. Konsultasi Statistik/Data</label>
+                <label class="check-item"><input type="checkbox" name="layanan" value="Rekomendasi"> 3. Rekomendasi Kegiatan Statistik</label>
+                <label class="check-item"><input type="checkbox" name="layanan" value="Produk Web"> 4. Akses produk di website BPS</label>
+            </div>
+
+            <label>12. Sarana yang digunakan:</label>
+            <div class="checkbox-group">
+                <label class="check-item"><input type="checkbox" name="sarana" value="Datang Langsung"> 1. PST Datang Langsung</label>
+                <label class="check-item"><input type="checkbox" name="sarana" value="PST Online"> 2. PST Online (pst.bps.go.id)</label>
+                <label class="check-item"><input type="checkbox" name="sarana" value="Website"> 3. Website BPS/AllStats BPS</label>
+                <label class="check-item"><input type="checkbox" name="sarana" value="Email/Surat"> 4. Surat/E-mail</label>      
+                <label class="check-item"><input type="checkbox" name="sarana" value="Chat WA"> 5.  Chat WhatsApp</label>
+                <label class="check-item"><input type="checkbox" name="sarana" value="MPP"> 6. Mall Pelayanan Publik </label>   
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Blok II. Kepuasan terhadap Pelayanan Data</h2>
+            <p class="info-text">Skala 1 (Sangat Tidak Puas) - 10 (Sangat Puas)</p>
+            <div class="star-desc">Sentuh bintang untuk memberi nilai (1-10)</div>
+            <label>1. Informasi pelayanan pada unit layanan ini tersedia melalui media elektronik maupun non elektronik.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p1-star${i}" name="p1" value="${i}" required>
+                                <label for="p1-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>2. Persyaratan pelayanan yang ditetapkan mudah dipenuhi/disiapkan oleh konsumen.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p2-star${i}" name="p2" value="${i}" required>
+                                <label for="p2-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>3. Prosedur/alur pelayanan yang ditetapkan mudah diikuti/dilakukan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p3-star${i}" name="p3" value="${i}" required>
+                                <label for="p3-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>4. Jangka waktu penyelesaian pelayanan yang diterima sesuai dengan yang ditetapkan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p4-star${i}" name="p4" value="${i}" required>
+                                <label for="p4-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>5. Biaya pelayanan yang dibayarkan sesuai dengan biaya yang ditetapkan. </label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p5-star${i}" name="p5" value="${i}" required>
+                                <label for="p5-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>6. Produk pelayanan yang diterima sesuai dengan yang dijanjikan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p6-star${i}" name="p6" value="${i}" required>
+                                <label for="p6-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>7. Sarana dan prasarana pendukung pelayanan memberikan kenyamanan. </label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p7-star${i}" name="p7" value="${i}" required>
+                                <label for="p7-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>8. Data BPS mudah diakses melalui sarana yang digunakan (sesuai Blok 1 Rincian 12).</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p8-star${i}" name="p8" value="${i}" required>
+                                <label for="p8-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>9. Petugas pelayanan dan/atau aplikasi pelayanan online merespon dengan baik.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p9-star${i}" name="p9" value="${i}" required>
+                                <label for="p9-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>10. Petugas pelayanan dan/atau aplikasi pelayanan online mampu memberikan informasi yang jelas.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p10-star${i}" name="p10" value="${i}" required>
+                                <label for="p10-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>11. Fasilitas pengaduan PST mudah diakses.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p11-star${i}" name="p11" value="${i}" required>
+                                <label for="p11-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>12. Tidak ada diskriminasi dalam pelayanan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p12-star${i}" name="p12" value="${i}" required>
+                                <label for="p12-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>13. Tidak ada pelayanan di luar prosedur/kecurangan pelayanan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p13-star${i}" name="p13" value="${i}" required>
+                                <label for="p13-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>14. Tidak ada penerimaan gratifikasi.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p14-star${i}" name="p14" value="${i}" required>
+                                <label for="p14-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>15. Tidak ada pungutan liar (pungli) dalam pelayanan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p15-star${i}" name="p15" value="${i}" required>
+                                <label for="p15-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>16. Tidak ada praktik percaloan dalam pelayanan.</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p16-star${i}" name="p16" value="${i}" required>
+                                <label for="p16-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+        </div>
+
+        <div class="card">
+            <h2>Blok III. Kebutuhan Data dan Petugas</h2>
+            <label>1. Layanan/Data yang Dibutuhkan</label>
+            <textarea name="data_butuh" rows="2" placeholder="Contoh: Data Kemiskinan"></textarea>
+            <label>2. Apakah layanan/data pada rincian 1 sudah diperoleh?</label>
+            <select name="data_diperoleh" required>
+                <option value="" disabled selected>Pilih jawaban</option>
+                <option value="Ya, Sesuai">1. Ya, Sesuai</option>
+                <option value="Ya, Tidak Sesuai">2. Ya, Tidak sesuai</option>
+                <option value="Tidak Diperoleh">3. Tidak diperoleh</option>
+                <option value="Belum Diperoleh">4. Belum diperoleh</option>
+            </select>
+            <label>3. Sumber layanan/data?</label>
+            <textarea name="sumber_data" rows="2" placeholder="Contoh: Publikasi Kabupaten Dalam Angka 2026"></textarea>
+            <label>4. Apakah layanan/data ini digunakan untuk perencanaan dan pembangungan nasional/daerah?</label>
+            <select name="data_digunakan" required>
+                <option value="" disabled selected>Pilih jawaban</option>
+                <option value="Ya">1. Ya</option>
+                <option value="Tidak">2. Tidak</option>
+            </select>
+            <label>5. Tingkat Kepuasan terhadap Kualitas Data</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p17-star${i}" name="p17" value="${i}" required>
+                                <label for="p17-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+            <label>6. Nama petugas pelayanan PST yang melayani?</label>
+            <select name="petugas" id="petugas" required>
+                <option value="">-- Pilih Petugas --</option>
+                <option value="I Nengah Sudirga, S.P.">I Nengah Sudirga, S.P.</option>
+                <option value="I Wayan Suastika">I Wayan Suastika</option>
+                <option value="I Gusti Ketut Adi Supama, S.ST.">I Gusti Ketut Adi Supama, S.ST.</option>
+                <option value="Ida Bgs Nyoman Oka Mahendra, SH">Ida Bgs Nyoman Oka Mahendra, SH</option>
+                <option value="I Ketut Mura, SP.">I Ketut Mura, SP.</option>
+                <option value="Ni Made Pramita Sari, S.E., M.Si.">Ni Made Pramita Sari, S.E., M.Si.</option>
+                <option value="Putu Suka Maharyasa, SST">Putu Suka Maharyasa, SST</option>
+                <option value="Putu Candra Pratama Subrata, SST">Putu Candra Pratama Subrata, SST</option>
+                <option value="Made Sri Dharmawan, S.Tr.Stat.">Made Sri Dharmawan, S.Tr.Stat.</option>
+                <option value="Ganif Susilo Aji, S.Tr.Stat.">Ganif Susilo Aji, S.Tr.Stat.</option>
+                <option value="Junilla Ajeng Pawestri, S.Tr.Stat.">Junilla Ajeng Pawestri, S.Tr.Stat.</option>
+                <option value="May Purnia Ayu, S.Tr.Stat.">May Purnia Ayu, S.Tr.Stat.</option>
+                <option value="Edmundus Alexandro James Larantukan, S.Tr.Stat.">Edmundus Alexandro James Larantukan, S.Tr.Stat.</option>
+                <option value="Luh Putu Intan Krisnadewi, S.Tr.Stat.">Luh Putu Intan Krisnadewi, S.Tr.Stat.</option>
+                <option value="Muh. Khonata Efendi, S.Tr.Stat.">Muh. Khonata Efendi, S.Tr.Stat.</option>
+                <option value="Hesti Anggraini, S.Tr.Stat">Hesti Anggraini, S.Tr.Stat</option>
+                <option value="Karina Himalaya, S.Tr.Stat">Karina Himalaya, S.Tr.Stat</option>
+                <option value="Ari Wibisono, A.Md.Kom.">Ari Wibisono, A.Md.Kom.</option>
+                <option value="M. Riyand Hamzah, A.Md.Stat.">M. Riyand Hamzah, A.Md.Stat.</option>
+                <option value="I Wayan Rusnayasa, S.M.">I Wayan Rusnayasa, S.M.</option>
+                <option value="Luh Sri Maheni">Luh Sri Maheni</option>
+                <option value="Ni Luh Putu Dwi Adnyani">Ni Luh Putu Dwi Adnyani</option>
+            </select>
+            <label>7. Tingkat Kepuasan terhadap pelayanan petugas PST</label>
+                <div class="star-rating">
+                    <script>
+                        for(let i=10; i>=1; i--) {
+                            document.write(`
+                                <input type="radio" id="p18-star${i}" name="p18" value="${i}" required>
+                                <label for="p18-star${i}">★</label>
+                            `);
+                        }
+                    </script>
+                </div>
+        </div>
+        <div class="card">
+            <h2>Blok IV. Catatan</h2>
+            <label>Kritik & Saran</label>
+            <textarea name="saran" rows="3"></textarea>
+        </div>
+        <button type="submit" id="btnSubmit">Kirim Respon</button>
+    </form>
+
+<footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 Badan Pusat Statistik Kabupaten Bangli.</p>
+        </div>
+    </footer>
+
+</div>
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyzq3rwt2hAgiezy_LCIyyydPsPN52TCgynt2FCN6qVmnVmWVxmKtbutqNyW9XgY_Dd/exec';
+        const form = document.getElementById('skdForm');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            let errorMessages = [];
+
+            // ===== BLOK I. Validation =====
+            // 1. Nama
+            const nama = document.querySelector('[name="nama"]');
+            if (!nama.value.trim()) {
+                errorMessages.push("• Blok I Rincian 1: Nama harus diisi");
+            }
+
+            // 2. Email
+            const email = document.querySelector('[name="email"]');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email.value.trim()) {
+                errorMessages.push("• Blok I Rincian 2: E-mail harus diisi");
+            } else if (!emailRegex.test(email.value)) {
+                errorMessages.push("• Blok I Rincian 2: Format e-mail tidak valid");
+            }
+
+            // 3. Nomor HP
+            const nohp = document.querySelector('[name="nohp"]');
+            if (!nohp.value.trim()) {
+                errorMessages.push("• Blok I Rincian 3: Nomor HP harus diisi");
+            }
+
+            // 4. Jenis Kelamin
+            const jenisKelamin = document.querySelector('[name="jenis_kelamin"]');
+            if (!jenisKelamin.value) {
+                errorMessages.push("• Blok I Rincian 4: Jenis Kelamin harus dipilih");
+            }
+
+            // 5. Pendidikan
+            const pendidikan = document.querySelector('[name="pendidikan"]');
+            if (!pendidikan.value) {
+                errorMessages.push("• Blok I Rincian 5: Pendidikan Tertinggi harus dipilih");
+            }
+
+            // 6. Umur
+            const umur = document.querySelector('[name="umur"]');
+            if (!umur.value) {
+                errorMessages.push("• Blok I Rincian 6: Umur harus diisi");
+            } else if (umur.value < 10 || umur.value > 100) {
+                errorMessages.push("• Blok I Rincian 6: Umur harus antara 10-100 tahun");
+            }
+
+            // 7. Disabilitas
+            const disabilitas = document.querySelector('[name="disabilitas"]');
+            if (!disabilitas.value) {
+                errorMessages.push("• Blok I Rincian 7: Status Disabilitas harus dipilih");
+            }
+
+            // 8. Pekerjaan
+            const pekerjaan = document.querySelector('[name="pekerjaan"]');
+            if (!pekerjaan.value) {
+                errorMessages.push("• Blok I Rincian 8: Pekerjaan Utama harus dipilih");
+            }
+
+            // 9. Instansi
+            const instansi = document.querySelector('[name="instansi"]');
+            if (!instansi.value) {
+                errorMessages.push("• Blok I Rincian 9: Kategori Instansi harus dipilih");
+            }
+
+            // 10. Pemanfaatan
+            const pemanfaatan = document.querySelector('[name="pemanfaataan"]');
+            if (!pemanfaatan.value) {
+                errorMessages.push("• Blok I Rincian 10: Pemanfaatan utama harus dipilih");
+            }
+
+            // 11. Jenis Layanan (Checkboxes)
+            const layananChecked = document.querySelectorAll('input[name="layanan"]:checked').length > 0;
+            if (!layananChecked) {
+                errorMessages.push("• Blok I Rincian 11: Pilih setidaknya satu jenis layanan");
+            }
+
+            // 12. Sarana (Checkboxes)
+            const saranaChecked = document.querySelectorAll('input[name="sarana"]:checked').length > 0;
+            if (!saranaChecked) {
+                errorMessages.push("• Blok I Rincian 12: Pilih setidaknya satu sarana yang digunakan");
+            }
+
+            // ===== BLOK II. Validation (Star Ratings) =====
+            for (let i = 1; i <= 16; i++) {
+                const ratingName = 'p' + i;
+                const ratingChecked = document.querySelector(`input[name="${ratingName}"]:checked`);
+                if (!ratingChecked) {
+                    errorMessages.push(`• Blok II Rincian ${i}: Beri rating kepuasan`);
+                }
+            }
+
+            // ===== BLOK III. Validation =====
+            // 2. Data diperoleh
+            const dataDiperoleh = document.querySelector('[name="data_diperoleh"]');
+            if (!dataDiperoleh.value) {
+                errorMessages.push("• Blok III Rincian 2: Pilih apakah data sudah diperoleh");
+            }
+
+            // 4. Data digunakan
+            const dataDigunakan = document.querySelector('[name="data_digunakan"]');
+            if (!dataDigunakan.value) {
+                errorMessages.push("• Blok III Rincian 4: Pilih apakah data digunakan untuk perencanaan");
+            }
+
+            // 5. Kepuasan kualitas data (p17)
+            const p17Checked = document.querySelector('input[name="p17"]:checked');
+            if (!p17Checked) {
+                errorMessages.push("• Blok III Rincian 5: Beri rating kepuasan kualitas data");
+            }
+
+            // 6. Petugas
+            const petugas = document.querySelector('[name="petugas"]');
+            if (!petugas.value) {
+                errorMessages.push("• Blok III Rincian 6: Pilih nama petugas pelayanan");
+            }
+
+            // 7. Kepuasan petugas (p18)
+            const p18Checked = document.querySelector('input[name="p18"]:checked');
+            if (!p18Checked) {
+                errorMessages.push("• Blok III Rincian 7: Beri rating kepuasan pelayanan petugas");
+            }
+
+            // Show errors if any
+            if (errorMessages.length > 0) {
+                const errorList = document.getElementById('errorList');
+                errorList.innerHTML = errorMessages.map(msg => `<li>${msg}</li>`).join('');
+                const errorNotif = document.getElementById('errorNotification');
+                errorNotif.classList.add('show');
+                window.scrollTo(0, 0);
+                return;
+            } else {
+                // Hide notification if all validations pass
+                document.getElementById('errorNotification').classList.remove('show');
+            }
+
+            document.getElementById('btnSubmit').disabled = true;
+            document.getElementById('btnSubmit').innerText = "Sedang Mengirim...";
+
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+                .then(response => {
+                    alert("Matur Suksma! Data telah terkirim.");
+                    form.reset();
+                    window.scrollTo(0,0);
+                    document.getElementById('btnSubmit').disabled = false;
+                    document.getElementById('btnSubmit').innerText = "Kirim Respon";
+                })
+                .catch(error => {
+                    alert("Gagal mengirim. Coba lagi!");
+                    document.getElementById('btnSubmit').disabled = false;
+                    document.getElementById('btnSubmit').innerText = "Kirim Respon";
+                });
+        });
+
+        // Navigation buttons functionality
+        document.getElementById('goToTop').addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        document.getElementById('goToBottom').addEventListener('click', () => {
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>
