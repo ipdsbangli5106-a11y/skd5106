@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.png" type="image/png">
     <title>Survei PST Bangli</title>
     <style>
         :root { --primary-color: #003366; --bg-color: #f8f9fa; }
@@ -309,7 +310,7 @@
             <input type="email" name="email" placeholder="Contoh: name@gmail.com" required>
 
             <label>3. Nomor HP</label>
-            <input type="text" name="nohp" placeholder="Contoh: 0812345xxx" required>
+            <input type="text" name="nohp" placeholder="Contoh: 08123456xxx" pattern="[0-9]{10,15}" inputmode="numeric" required>
 
             <label>4. Jenis Kelamin</label>
             <select name="jenis_kelamin" required>
@@ -332,7 +333,7 @@
             </select>
 
             <label>6. Umur (Tahun)</label>
-            <input type="number" name="umur" min="12" max="99" placeholder="Contoh: 25" required>
+            <input type="text" name="umur" min="12" max="99" placeholder="Umur ulang tahun terakhir" inputmode="numeric" required>
 
             <label>7. Apakah Penyandang Disabilitas?</label>
             <select name="disabilitas" required>
@@ -690,10 +691,15 @@
                 errorMessages.push("• Blok I Rincian 2: Format e-mail tidak valid");
             }
 
-            // 3. Nomor HP
+             // 3. Nomor HP
             const nohp = document.querySelector('[name="nohp"]');
-            if (!nohp.value.trim()) {
+            const hpValue = nohp.value.trim();
+            if (!hpValue) {
                 errorMessages.push("• Blok I Rincian 3: Nomor HP harus diisi");
+            } else if (!/^[0-9]+$/.test(hpValue)) {
+                errorMessages.push("• Blok I Rincian 3: Nomor HP hanya boleh berisi angka");
+            } else if (hpValue.length < 10 || hpValue.length > 15) {
+                errorMessages.push("• Blok I Rincian 3: Nomor HP harus 10–15 digit");
             }
 
             // 4. Jenis Kelamin
@@ -710,11 +716,17 @@
 
             // 6. Umur
             const umur = document.querySelector('[name="umur"]');
-            if (!umur.value) {
+            const umurValue = umur.value.trim();
+
+            if (!umurValue) {
                 errorMessages.push("• Blok I Rincian 6: Umur harus diisi");
-            } else if (umur.value < 10 || umur.value > 100) {
-                errorMessages.push("• Blok I Rincian 6: Umur harus antara 10-100 tahun");
-            }
+            } 
+            else if (!/^[0-9]+$/.test(umurValue)) {
+                errorMessages.push("• Blok I Rincian 6: Umur harus berupa angka");
+            } 
+            else if (parseInt(umurValue) < 10 || parseInt(umurValue) > 100) {
+                errorMessages.push("• Blok I Rincian 6: Umur harus antara 10–100 tahun");
+}
 
             // 7. Disabilitas
             const disabilitas = document.querySelector('[name="disabilitas"]');
